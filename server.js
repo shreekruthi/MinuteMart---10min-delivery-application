@@ -22,8 +22,9 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
 app.use('/uploads', express.static('uploads'));
 
+if (!process.env.SESSION_SECRET) throw new Error("SESSION_SECRET is required");
 app.use(session({
-    secret: process.env.SESSION_SECRET || "defaultSecret",
+    secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: true,
     cookie: { secure: false,  maxAge: 1000 * 60 * 60 * 24, } 
@@ -36,10 +37,10 @@ app.get("/", (req, res) => {
 });
 
 const db = mysql.createConnection({
-    host: "localhost",
-    user: "root",
-    password: "reethu07",
-    database: "userdb"
+    host: process.env.DB_HOST || "localhost",
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME
 });
 
 db.connect(err => {
